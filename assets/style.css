@@ -6,7 +6,7 @@
   font-display: swap;
 }
 *{box-sizing:border-box}
-html{scroll-padding-top:1rem}
+html{--header-height:5.8rem;scroll-padding-top:var(--header-height)}
 body{margin:0;font:1rem/1.6 "DM Sans",Arial,sans-serif;background:var(--paper);color:var(--ink);--g:clamp(1.3rem,6vw,7.5rem);--face:'DM Serif Display',Georgia,serif;--weight:400}
 :root{--paper:#f8fbff;--ink:#0c2945;--accent:#b4dcff;--tint:#e5eff9;--btn:var(--ink)}
 h1,h2,p,figure{margin:0}
@@ -18,14 +18,15 @@ button,input,textarea{font:inherit}
 button{border:none;background:none;cursor:pointer;padding:0}
 :focus-visible{outline:3px solid #e48534;outline-offset:4px}
 .wrap{width:min(calc(100% - var(--g)*2),88rem);margin-inline:auto}
-.languages,header,nav,.call,.primary,footer .wrap,address>a,address>span,.label{display:flex;align-items:center}
+.languages,header .wrap,nav,.call,.primary,footer .wrap,address>a,address>span,.label{display:flex;align-items:center}
 .languages{gap:.15rem;font:600 .92rem/1.5 "DM Sans",Arial,sans-serif}
 .languages button{padding:.51rem .72rem;border-radius:2rem;min-height:2.55rem}
 .languages button:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 .brand{mix-blend-mode:screen;filter:invert(1)}
 .languages [aria-pressed=true]{background:#dfedfb;color:#123e65}
-header,footer .wrap{justify-content:space-between}
-header{height:5.8rem;border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent);position:relative;font-size:.98rem;font-weight:500}
+header{position:sticky;top:0;z-index:10;background:#06192d;color:white}
+header .wrap,footer .wrap{justify-content:space-between}
+header .wrap{height:var(--header-height);border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent);position:relative;font-size:.98rem;font-weight:500}
 .brand img{width:4.6rem;height:auto;display:block}
 nav{gap:clamp(1.5rem,3.8vw,4rem)}
 nav a:hover,.call:hover,footer a:hover,address a:hover{text-decoration:underline;text-underline-offset:.35rem}
@@ -91,7 +92,7 @@ bdi,.call,footer [dir=ltr]{font-family:"DM Sans",Arial,sans-serif}
 @media(max-width:980px){
   .split{grid-template-columns:1fr;gap:2.2rem}
   figure{width:90%}
-  header{height:4.7rem}
+  html{--header-height:4.7rem}
   .brand img{width:3.6rem}
   .languages{margin-inline:auto}
   .menu{width:2.5rem;height:2.75rem;display:grid;align-content:center;justify-content:center;gap:6px;margin-inline-start:1rem}
@@ -99,7 +100,7 @@ bdi,.call,footer [dir=ltr]{font-family:"DM Sans",Arial,sans-serif}
   .menu[aria-expanded=true]:before{transform:translateY(4px) rotate(45deg)}
   .menu[aria-expanded=true]:after{transform:translateY(-4px) rotate(-45deg)}
   nav{display:none;position:absolute;z-index:2;top:100%;background:var(--paper);color:var(--ink);inset-inline:calc(-1 * var(--g));padding:.7rem var(--g);box-shadow:0 15px 20px #0001}
-  nav.open{display:grid;gap:0}
+  nav.open{display:grid;gap:0;max-height:calc(100dvh - var(--header-height));overflow-y:auto}
   nav a{padding:.75rem 0}
 }
 @media(max-width:780px){
