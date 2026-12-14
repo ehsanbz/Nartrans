@@ -18,14 +18,18 @@ button,input,textarea{font:inherit}
 button{border:none;background:none;cursor:pointer;padding:0}
 :focus-visible{outline:3px solid #e48534;outline-offset:4px}
 .wrap{width:min(calc(100% - var(--g)*2),88rem);margin-inline:auto}
-.languages,header .wrap,nav,.call,.primary,footer .wrap,address>a,address>span,.label{display:flex;align-items:center}
+.languages,.header-actions,nav,.call,.primary,footer .wrap,address>a,address>span,.label{display:flex;align-items:center}
 .languages{gap:.15rem;font:600 .92rem/1.5 "DM Sans",Arial,sans-serif}
 .languages button{padding:.51rem .72rem;border-radius:2rem;min-height:2.55rem}
 .languages button:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 .brand{mix-blend-mode:screen;filter:invert(1)}
 .languages [aria-pressed=true]{background:#dfedfb;color:#123e65}
 header{position:sticky;top:0;z-index:10;background:#06192d;color:white}
-header .wrap,footer .wrap{justify-content:space-between}
+footer .wrap{justify-content:space-between}
+header .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.brand{justify-self:start}
+.header-actions{justify-self:end;gap:clamp(1rem,1.8vw,2rem);white-space:nowrap}
+html[dir=rtl] header nav{direction:rtl}
 header .wrap{height:var(--header-height);border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent);position:relative;font-size:.98rem;font-weight:500}
 .brand img{width:4.6rem;height:auto;display:block}
 nav{gap:clamp(1.5rem,3.8vw,4rem)}
@@ -89,13 +93,21 @@ html[lang=ro] h1{font-size:clamp(2.6rem,5.4vw,6rem)}
 [dir=rtl] article p,[dir=rtl] .split p:not(.label){line-height:2}
 [dir=rtl] :is(input,textarea):placeholder-shown{direction:rtl;text-align:right}
 bdi,.call,footer [dir=ltr]{font-family:"DM Sans",Arial,sans-serif}
+@media(max-width:1200px){
+  nav{gap:1.4rem}
+  .header-actions{gap:.9rem}
+  .languages button{padding-inline:.5rem}
+  .call{font-size:.92rem;gap:.45rem}
+}
+@media(min-width:981px) and (max-width:1060px){
+  header .wrap{width:94%}
+}
 @media(max-width:980px){
   .split{grid-template-columns:1fr;gap:2.2rem}
   figure{width:90%}
   html{--header-height:4.7rem}
   .brand img{width:3.6rem}
-  .languages{margin-inline:auto}
-  .menu{width:2.5rem;height:2.75rem;display:grid;align-content:center;justify-content:center;gap:6px;margin-inline-start:1rem}
+  .menu{width:2.5rem;height:2.75rem;display:grid;align-content:center;justify-content:center;gap:6px}
   .menu:before,.menu:after{content:"";background:currentColor;width:1.55rem;height:2px}
   .menu[aria-expanded=true]:before{transform:translateY(4px) rotate(45deg)}
   .menu[aria-expanded=true]:after{transform:translateY(-4px) rotate(-45deg)}
@@ -115,10 +127,17 @@ bdi,.call,footer [dir=ltr]{font-family:"DM Sans",Arial,sans-serif}
   #quote,.journeys{grid-template-columns:1fr}
   .journeys{margin-top:2rem}
 }
-@media(max-width:620px){
-  .languages button{padding-inline:.6rem}
-  .call{display:none}
-  .menu{margin:0}
+@media(max-width:820px){
+  .call{justify-content:center;width:2.65rem;height:2.75rem}
+  .call bdi{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .header-actions{gap:.4rem}
+}
+@media(max-width:520px){
+  header .wrap{grid-template-columns:auto 1fr auto}
+  .menu{justify-self:center}
+  .header-actions{gap:.15rem}
+  .brand img{width:3.2rem}
+  .languages button{padding-inline:.4rem}
   .lead{text-wrap:balance}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
