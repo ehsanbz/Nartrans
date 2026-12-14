@@ -21,36 +21,52 @@ document.addEventListener('focusin', event => {
   if (!event.target.closest('header')) setMenu(false);
 });
 
-const translations = [...document.querySelectorAll('[data-ro], [data-hint], [data-label]')].map(element => {
-  const prop = element.hasAttribute('data-hint') ? 'placeholder' :
-    element.hasAttribute('data-label') ? 'ariaLabel' : 'textContent';
-  return {element, prop, en: element[prop], ro: element.dataset.ro || element.dataset.hint || element.dataset.label};
+const art = document.querySelector('.art');
+const strings = [...document.querySelectorAll('[data-fa]')].map(el=>{
+  const prop = el.hasAttribute('data-label') ? 'ariaLabel' : el.hasAttribute('data-hint') ? 'placeholder' : 'textContent';
+  return {el,prop,en:el[prop],ro:el.dataset.ro || el.dataset.label || el.dataset.hint,fa:el.dataset.fa};
 });
-const englishTitle = document.title;
-function translate(lang) {
-  document.documentElement.lang = lang;
-  document.title = lang === 'ro' ? 'NAR TRANS | Transport rutier internațional · București' : englishTitle;
-  for (const item of translations) item.element[item.prop] = item[lang];
-  document.querySelector('.art').alt = lang === 'ro'
-    ? 'Camion NAR TRANS la poalele muntelui Ararat' : 'NAR TRANS truck beneath Mount Ararat';
+const titles = {
+  en: document.title,
+  ro: 'NAR TRANS | Transport rutier între Iran și Balcani',
+  fa: 'نار ترانس | حمل‌ونقل جاده‌ای بین ایران و بالکان'
+};
+const descriptions = {
+  en: art.alt,
+  ro: 'Camion NAR TRANS la poalele muntelui Ararat',
+  fa: 'کامیون نار ترانس در دامنهٔ کوه آرارات'
+};
+const url = new URL(location.href);
+let saved;
+try { saved = localStorage.getItem('narLanguage'); } catch {}
+let lang = [url.searchParams.get('lang'), saved, 'en'].find(code => ['en', 'ro', 'fa'].includes(code));
+
+function display() {
+  const root = document.documentElement;
+  root.lang = lang;
+  root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  document.title = titles[lang];
+  art.alt = descriptions[lang];
+  for (const item of strings) item.el[item.prop] = item[lang];
   languages.forEach(button => button.setAttribute('aria-pressed', String(button.lang === lang)));
+  setMenu(false);
 }
 languages.forEach(button => button.addEventListener('click', () => {
-  translate(button.lang);
-  try { localStorage.setItem('narLanguage', button.lang); } catch {}
+  lang = button.lang;
+  display();
+  try { localStorage.setItem('narLanguage', lang); } catch {}
+  const current = new URL(location.href);
+  current.searchParams.set('lang', lang);
+  try { history.replaceState(null, '', current); } catch {}
 }));
-try { if (localStorage.getItem('narLanguage') === 'ro') translate('ro'); } catch {}
+display();
 
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  const ro = document.documentElement.lang === 'ro';
-  const lines = [...form.querySelectorAll('input, textarea')].map(field =>
-    field.labels[0].querySelector('span').textContent + ': ' + field.value.trim());
-  const subject = ro ? 'Cerere de ofertă pentru transport' : 'Road transport quote request';
-  const text = [ro ? 'Bună ziua,' : 'Hello NAR TRANS,', '',
-    ro ? 'Vă rog să îmi trimiteți o ofertă pentru acest transport.' : 'Please send me a quote for this shipment.',
-    '', ...lines].join('\r\n');
-  window.location.href = 'mailto:info@nartrans.eu?subject=' + encodeURIComponent(subject) +
-    '&body=' + encodeURIComponent(text);
-});
+form.onsubmit=e=>{
+  e.preventDefault();
+  const subject = {en:'Road transport quote request',ro:'Cerere de ofertă pentru transport',fa:'درخواست استعلام کرایه حمل بین‌المللی'}[lang];
+  const intro = {en:'Please send me a quote for this shipment.',ro:'Vă rog să îmi trimiteți o ofertă pentru acest transport.',fa:'با سلام، لطفاً کرایه حمل محموله زیر را اعلام کنید.'}[lang];
+  const lines=[...form.querySelectorAll('input,textarea')].map(el=>el.labels[0].querySelector('span').textContent+': '+el.value.trim());
+  location.href='mailto:info@nartrans.eu?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent([intro,'',...lines].join('\r\n'));
+};
+
 form.hidden = false;
